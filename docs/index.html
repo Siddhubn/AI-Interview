@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Interview — Hire with Gemini-backed interviews</title>
+  <meta name="description" content="AI-Interview is a Flask hiring app for job posts, resume applications, Gemini shortlisting, and camera-proctored interviews with PDF scorecards.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/AI-Interview/">
+  <meta property="og:title" content="AI-Interview">
+  <meta property="og:description" content="AI-Interview is a Flask hiring app for job posts, resume applications, Gemini shortlisting, and camera-proctored interviews with PDF scorecards.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/AI-Interview/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">AI-Interview</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Flask · Gemini</p>
+          <h1 id="content" tabindex="-1">AI-Interview</h1>
+          <p class="tagline">Post a job, shortlist from resumes, and run a camera-proctored interview that writes a PDF report.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Flask</li>
+            <li>Gemini</li>
+            <li>SQLite</li>
+            <li>MediaPipe</li>
+            <li>ReportLab</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/AI-Interview">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="28" y="36" width="104" height="72" rx="6" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="64" cy="72" r="16" stroke="#e10600" stroke-width="3"/>
+            <path d="M52 72h24M64 60v24" stroke="#e10600" stroke-width="3"/>
+            <path d="M92 58h28M92 72h22M92 86h18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M48 124h64" stroke="#e10600" stroke-width="3" stroke-linecap="round"/>
+            <path d="M68 108v16M92 108v16" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Model</dt>
+              <dd>gemini-1.5-flash</dd>
+            </div>
+            <div>
+              <dt>Questions</dt>
+              <dd>five per interview</dd>
+            </div>
+            <div>
+              <dt>Local port</dt>
+              <dd>5001 via app.py</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>AI-Interview is a Flask hiring prototype you run yourself. Admins register a company, post jobs, and manage applications. Candidates register, upload a PDF or DOCX resume, and apply.</p>
+          <p>Gemini shortlists Applied resumes against the job description, scores spoken answers, and builds a final scorecard. The interview page uses MediaPipe Face Mesh for basic proctoring, the Web Speech API to ask questions aloud, and speech recognition to capture answers. ReportLab writes a PDF under <code>reports/</code>.</p>
+          <p>Accounts and jobs live in SQLite. The app opens <code>hiring_platform.db</code> and creates the tables on startup. Email invites use Flask-Mail when the mail environment variables are set.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Admin and candidate login</h3>
+            <p>At <code>/</code>, <code>login.html</code> toggles company and candidate forms. Registration and login hit <code>/api/register/*</code> and <code>/api/login/*</code>. Sessions store <code>user_type</code> plus an admin or candidate id.</p>
+          </article>
+          <article class="card">
+            <h3>Job posts</h3>
+            <p>Admins create jobs at <code>/dashboard</code>. The form can fill title and description from built-in templates, or pull text from an uploaded PDF or DOCX through <code>/api/extract_text</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Apply with a resume</h3>
+            <p>Candidates at <code>/candidate/dashboard</code> list open jobs, extract resume text with the same upload endpoint, and POST to <code>/api/apply/&lt;job_id&gt;</code>. Duplicate applications for the same job are rejected.</p>
+          </article>
+          <article class="card">
+            <h3>AI shortlist</h3>
+            <p><code>/api/admin/shortlist/&lt;job_id&gt;</code> asks Gemini whether each Applied resume fits. Matches move to Shortlisted and store a reason in <code>shortlist_reason</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Proctored interview</h3>
+            <p><code>/interview/&lt;application_id&gt;</code> starts with camera and microphone access. Face Mesh flags multiple faces and loss of focus. Five questions are generated, spoken, answered, and scored through the interview APIs.</p>
+          </article>
+          <article class="card">
+            <h3>PDF report and status</h3>
+            <p><code>/api/generate_final_report</code> saves a scorecard PDF, stores the path, and sets status to Completed. Admins download through <code>/api/download_report/&lt;application_id&gt;</code>, then Accept or Reject. Accept can email the candidate when mail is configured.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You host this on your own machine or a process manager that can run the Flask app. It is a demo hiring flow, not a hosted SaaS product.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Company hiring desk</h3>
+            <p>An admin posts a role, runs shortlisting, sends invite emails, reads PDF reports, and marks Accepted or Rejected.</p>
+          </article>
+          <article class="card">
+            <h3>Candidate application</h3>
+            <p>A candidate signs up, uploads a resume for an open job, and watches status move from Applied through Shortlisted, Invited, and Completed.</p>
+          </article>
+          <article class="card">
+            <h3>Remote interview link</h3>
+            <p>After shortlisting, the invite email points at <code>/interview/&lt;application_id&gt;</code> so the candidate can finish the AI interview in the browser.</p>
+          </article>
+          <article class="card">
+            <h3>Local review of results</h3>
+            <p>PDFs land in <code>reports/</code>. Admins pull them from the dashboard download route once an interview is Completed.</p>
+          </article>
+        </div>
+        <p class="prose">Shortlisting and scoring depend on Gemini responses. Proctoring is a browser-side heuristic around face position and face count, not a full exam platform.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3 with <code>pip</code>. The repo does not pin a version.</li>
+            <li>A <code>GEMINI_API_KEY</code>. Without it, <code>app.py</code> prints a fatal configure error and sets <code>model = None</code>, so AI routes fail.</li>
+            <li>A current browser with camera and microphone permission for the interview page. Speech recognition needs a supporting browser (Chrome-style <code>webkitSpeechRecognition</code> is checked in the template).</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/AI-Interview/
+cd AI-Interview
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p>The README shows <code>.venv\Scripts\activate</code> for Windows. On Unix, use <code>source .venv/bin/activate</code> as above.</p>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env.example</code> in the repo. <code>python-dotenv</code> loads a <code>.env</code> from the project folder if you create one. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>GEMINI_API_KEY</dt>
+            <dd>Required for Gemini. If it is missing, the model stays unset and shortlisting, question generation, scoring, and final reports error out.</dd>
+          </div>
+          <div>
+            <dt>FLASK_SECRET_KEY</dt>
+            <dd>Flask session secret. If unset, the app falls back to <code>os.urandom(24)</code> on each process start.</dd>
+          </div>
+          <div>
+            <dt>MAIL_SERVER</dt>
+            <dd>Optional. SMTP host for Flask-Mail invites and accept emails.</dd>
+          </div>
+          <div>
+            <dt>MAIL_PORT</dt>
+            <dd>Optional. Defaults to <code>587</code>.</dd>
+          </div>
+          <div>
+            <dt>MAIL_USE_TLS</dt>
+            <dd>Optional. Defaults to true when the value is <code>true</code>, <code>on</code>, or <code>1</code>.</dd>
+          </div>
+          <div>
+            <dt>MAIL_USERNAME</dt>
+            <dd>Optional. SMTP username.</dd>
+          </div>
+          <div>
+            <dt>MAIL_PASSWORD</dt>
+            <dd>Optional. SMTP password.</dd>
+          </div>
+          <div>
+            <dt>MAIL_DEFAULT_SENDER</dt>
+            <dd>Optional. Falls back to <code>MAIL_USERNAME</code> when unset.</dd>
+          </div>
+        </dl>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python app.py</code></pre>
+        </div>
+        <p><code>app.py</code> listens on <code>0.0.0.0:5001</code> with debug on. The <code>Procfile</code> starts <code>gunicorn app:app</code> for a process host that reads that file.</p>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:5001/</code> login</li>
+          <li><code>http://127.0.0.1:5001/dashboard</code> admin dashboard</li>
+          <li><code>http://127.0.0.1:5001/candidate/dashboard</code> candidate dashboard</li>
+          <li><code>http://127.0.0.1:5001/interview/&lt;application_id&gt;</code> interview (after an invite)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python and Flask</strong>
+            <p>Single-module app in <code>app.py</code>. Jinja templates live in <code>templates/</code>.</p>
+          </li>
+          <li>
+            <strong>google-generativeai</strong>
+            <p>Configures <code>gemini-1.5-flash</code> for shortlisting, casual phrasing, answer scoring, and the final scorecard.</p>
+          </li>
+          <li>
+            <strong>SQLite</strong>
+            <p>File database <code>hiring_platform.db</code> with admins, candidates, jobs, and applications tables.</p>
+          </li>
+          <li>
+            <strong>PyPDF2 and python-docx</strong>
+            <p><code>/api/extract_text</code> reads resume and job-description uploads.</p>
+          </li>
+          <li>
+            <strong>ReportLab</strong>
+            <p>Builds the candidate PDF under <code>reports/</code>.</p>
+          </li>
+          <li>
+            <strong>Flask-Mail and python-dotenv</strong>
+            <p>Optional SMTP invites. Dotenv loads local environment values.</p>
+          </li>
+          <li>
+            <strong>MediaPipe Face Mesh</strong>
+            <p>Loaded from jsDelivr on <code>interview.html</code> for camera proctoring.</p>
+          </li>
+          <li>
+            <strong>gunicorn</strong>
+            <p>Listed in <code>requirements.txt</code> and started by <code>Procfile</code> as <code>gunicorn app:app</code>.</p>
+          </li>
+          <li>
+            <strong>Tailwind CSS (CDN)</strong>
+            <p>Templates load Tailwind from the CDN for layout and styling.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Fix <code>create_job</code>. It builds <code>interview_link</code> with <code>url_for('interview_page', job_id=...)</code>, but the route only accepts <code>application_id</code>. Invite emails already use the correct argument.</li>
+          <li>Wire or remove <code>templates/index.html</code>. No route renders it, and its fetch to <code>/make_casual</code> does not match the live <code>/api/make_casual</code> path used by <code>interview.html</code>.</li>
+          <li>Decide what to do with <code>interview_app.db</code>. The checked-in file uses an older schema. Runtime always opens <code>hiring_platform.db</code>.</li>
+          <li>Return and show <code>shortlist_reason</code>. The column is written during shortlisting, but <code>/api/admin/jobs</code> never selects it for the dashboard.</li>
+          <li>Point the candidate “View Report” link at <code>/api/download_report/&lt;id&gt;</code> (and authorize candidates if that is intended). Today it uses the raw filesystem <code>report_path</code>.</li>
+          <li>Document <code>GEMINI_API_KEY</code>, the mail variables, and port <code>5001</code> in the README, or add a <code>.env.example</code>. None of those setup details are in the current README beyond clone, activate, install, and <code>python app.py</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
